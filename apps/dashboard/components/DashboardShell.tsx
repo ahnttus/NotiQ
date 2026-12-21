@@ -68,7 +68,7 @@ export function DashboardShell({
             </span>
             <span>
               NotiQ Studio
-              <span className="brand-sub">Messenger AI Admin</span>
+              <span className="brand-sub">Quản lí dự án</span>
             </span>
           </Link>
         </div>
