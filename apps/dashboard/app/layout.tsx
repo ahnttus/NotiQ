@@ -10,7 +10,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: 'NotiQ Studio — Messenger AI Dashboard',
+  title: 'NotiQ Studio - Quản lí dự án',
   description: 'Bảng điều khiển quản trị chatbot Facebook Messenger cho NotiQ Studio.',
 };
 
