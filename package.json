@@ -1,0 +1,22 @@
+{
+  "name": "messenger-ai-assistant",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Facebook Messenger AI Assistant powered by Meta Messenger Platform, Cloudflare Workers, Gemini API, Supabase, and Next.js.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:webhook": "npm --workspace=@messenger-ai/webhook run dev",
+    "dev:dashboard": "npm --workspace=@messenger-ai/dashboard run dev",
+    "test:webhook": "npm --workspace=@messenger-ai/webhook run test",
+    "typecheck:webhook": "npm --workspace=@messenger-ai/webhook run typecheck",
+    "typecheck:dashboard": "npm --workspace=@messenger-ai/dashboard run typecheck",
+    "build:dashboard": "npm --workspace=@messenger-ai/dashboard run build",
+    "check": "npm run typecheck:webhook && npm run test:webhook"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
