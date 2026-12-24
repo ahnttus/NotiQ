@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
@@ -49,6 +49,32 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('notiq-sidebar-collapsed');
+      if (saved === '1') setSidebarCollapsed(true);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  function handleToggleSidebar() {
+    if (typeof window !== 'undefined' && window.innerWidth <= 960) {
+      setMobileOpen((prev) => !prev);
+      return;
+    }
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('notiq-sidebar-collapsed', next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
 
   async function handleSignOut() {
     const supabase = createSupabaseBrowserClient();
@@ -60,7 +86,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
       <header className="app-header">
         <div className="header-brand">
           <Link href="/" className="brand-mark">
@@ -78,9 +104,10 @@ export function DashboardShell({
           <div className="header-left">
             <button
               type="button"
-              className="mobile-menu-btn"
-              aria-label="Mở menu điều hướng"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              className="sidebar-toggle-btn"
+              aria-label="Bật hoặc ẩn thanh menu trái"
+              title="Bật / thu gọn menu"
+              onClick={handleToggleSidebar}
             >
               <Icon name={mobileOpen ? 'close' : 'menu'} size={18} />
             </button>

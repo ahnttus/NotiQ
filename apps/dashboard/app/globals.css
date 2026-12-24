@@ -173,8 +173,8 @@ textarea {
   gap: 12px;
 }
 
-.mobile-menu-btn {
-  display: none;
+.sidebar-toggle-btn {
+  display: inline-flex;
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
@@ -184,6 +184,17 @@ textarea {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.sidebar-toggle-btn:active {
+  transform: scale(0.95);
 }
 
 .status-pill {
@@ -249,7 +260,24 @@ textarea {
   flex-direction: column;
   overflow-y: auto;
   z-index: 35;
-  transition: transform 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.app-shell.sidebar-collapsed .app-sidebar {
+  transform: translateX(-100%);
+}
+
+.app-main {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.28s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.app-shell.sidebar-collapsed .app-main {
+  margin-left: 0;
 }
 
 .sidebar-backdrop {
@@ -332,13 +360,7 @@ textarea {
   color: #fff;
 }
 
-.app-main {
-  flex: 1;
-  margin-left: var(--sidebar-w);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
+/* Placeholder kept clean for .app-main rule defined above */
 
 /* ArchitectUI Signature Page Title Band */
 .page-title-band {
@@ -1262,6 +1284,205 @@ tbody tr:hover {
   .status-pill-text,
   .user-chip-label {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   Overview Showcase & Smooth Motion Transitions
+   ========================================================================== */
+
+@keyframes sectionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabContentSwap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-section {
+  animation: sectionEnter 0.42s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.reveal-delay-1 {
+  animation-delay: 60ms;
+}
+.reveal-delay-2 {
+  animation-delay: 130ms;
+}
+.reveal-delay-3 {
+  animation-delay: 200ms;
+}
+
+.hero-showcase {
+  background: linear-gradient(135deg, #1b2434 0%, #243b6b 58%, #3f6ad8 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 28px 30px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 600;
+  color: #e6efff;
+  margin-bottom: 12px;
+}
+
+.hero-showcase h2 {
+  margin: 0 0 10px;
+  font-size: 25px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.hero-showcase p {
+  margin: 0;
+  color: #d6e2f8;
+  font-size: 14px;
+  line-height: 1.65;
+  max-width: 64ch;
+}
+
+.hero-stats-box {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hero-stat-item {
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.hero-stat-label {
+  font-size: 11.5px;
+  color: #bfd0ee;
+}
+
+.hero-stat-value {
+  font-size: 21px;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.story-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s cubic-bezier(0.2, 0, 0, 1),
+    color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    transform 0.15s ease;
+}
+
+.story-tab:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.story-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(63, 106, 216, 0.28);
+}
+
+.story-panel {
+  padding: 22px;
+  animation: tabContentSwap 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pillar-card {
+  padding: 15px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pillar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.pillar-card h4 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: var(--dark);
+}
+
+.pillar-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+@media (max-width: 960px) {
+  .hero-showcase {
+    grid-template-columns: 1fr;
+  }
+  .pillar-grid {
+    grid-template-columns: 1fr;
   }
 }
 
