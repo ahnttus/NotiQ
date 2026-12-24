@@ -1,4 +1,7 @@
 import type { Env } from './env.ts';
+import { generateAnalyticsReview } from './ai/analytics.ts';
+import { SupabaseRestClient } from './db/supabase.ts';
+import { fetchMetaPageSummary } from './meta/insights.ts';
 import { sendMessengerText } from './meta/send-message.ts';
 import { verifyMetaSignature, verifyWebhookChallenge } from './meta/verify-signature.ts';
 import {
@@ -95,6 +98,25 @@ export default {
       }
 
       const result = await sendMessengerText(env, pageId, body.recipientPsid, body.text);
+      return jsonResponse(result, result.ok ? 200 : 502);
+    }
+
+    // Protected endpoint for Dashboard Analytics (Meta Page Insights summary)
+    if (path === '/api/analytics/overview' && request.method === 'GET') {
+      if (!authorizeAdminRequest(request, env)) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const meta = await fetchMetaPageSummary(env);
+      return jsonResponse({ ok: true, meta });
+    }
+
+    // Protected endpoint for Dashboard AI review of anonymized messages/orders
+    if (path === '/api/analytics/ai-review' && request.method === 'POST') {
+      if (!authorizeAdminRequest(request, env)) {
+        return jsonResponse({ error: 'Unauthorized' }, 401);
+      }
+      const db = SupabaseRestClient.fromEnv(env);
+      const result = await generateAnalyticsReview(env, db);
       return jsonResponse(result, result.ok ? 200 : 502);
     }
 

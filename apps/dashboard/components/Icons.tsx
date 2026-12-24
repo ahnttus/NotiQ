@@ -25,7 +25,8 @@ export function Icon({
     | 'alert'
     | 'chevronRight'
     | 'sparkles'
-    | 'message';
+    | 'message'
+    | 'chart';
   size?: number;
 }) {
   const props = {
@@ -214,6 +215,14 @@ export function Icon({
       return (
         <svg {...props}>
           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
+    case 'chart':
+      return (
+        <svg {...props}>
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
         </svg>
       );
   }

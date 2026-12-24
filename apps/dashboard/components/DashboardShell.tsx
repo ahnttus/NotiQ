@@ -20,6 +20,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/products', label: 'Sản phẩm', icon: 'package' as const },
       { href: '/knowledge', label: 'FAQ / Kiến thức', icon: 'book' as const },
+      { href: '/analytics', label: 'Phân tích dữ liệu', icon: 'chart' as const },
     ],
   },
   {
