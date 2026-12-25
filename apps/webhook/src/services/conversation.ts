@@ -1,5 +1,6 @@
 import type {
   BotSettingsRecord,
+  CheckoutState,
   ConversationRecord,
   CustomerRecord,
   MessageDirection,
@@ -97,4 +98,16 @@ export async function getBotSettings(db: SupabaseRestClient | null): Promise<Bot
     'bot_settings?select=id,enabled,model,system_prompt,max_reply_chars&id=eq.1&limit=1',
   );
   return rows?.[0] || null;
+}
+
+export async function setCheckoutState(
+  db: SupabaseRestClient | null,
+  conversationId: string | null,
+  state: CheckoutState | null,
+): Promise<void> {
+  if (!db || !conversationId) return;
+  await db.request(`conversations?id=eq.${encodeURIComponent(conversationId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ checkout_state: state }),
+  });
 }

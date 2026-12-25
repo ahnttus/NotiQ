@@ -9,11 +9,21 @@ export interface SendMessageResult {
   error?: string;
 }
 
-export async function sendMessengerText(
+export interface MessengerPostbackButton {
+  title: string;
+  payload: string;
+}
+
+export interface MessengerQuickReplyItem {
+  title: string;
+  payload: string;
+}
+
+async function callMetaSendApi(
   env: Env,
   pageId: string,
   recipientPsid: string,
-  text: string,
+  message: Record<string, unknown>,
 ): Promise<SendMessageResult> {
   if (!env.META_PAGE_ACCESS_TOKEN) {
     return { ok: false, error: 'Missing META_PAGE_ACCESS_TOKEN' };
@@ -24,7 +34,7 @@ export async function sendMessengerText(
   const payload = {
     recipient: { id: recipientPsid },
     messaging_type: 'RESPONSE',
-    message: { text: truncateMessengerText(text) },
+    message,
   };
 
   try {
@@ -61,4 +71,75 @@ export async function sendMessengerText(
     log('error', 'meta_send_exception', { error: err instanceof Error ? err.message : String(err) });
     return { ok: false, error: 'Network error calling Meta Send API' };
   }
+}
+
+export async function sendMessengerText(
+  env: Env,
+  pageId: string,
+  recipientPsid: string,
+  text: string,
+): Promise<SendMessageResult> {
+  return callMetaSendApi(env, pageId, recipientPsid, {
+    text: truncateMessengerText(text),
+  });
+}
+
+export async function sendMessengerButtons(
+  env: Env,
+  pageId: string,
+  recipientPsid: string,
+  text: string,
+  buttons: MessengerPostbackButton[],
+): Promise<SendMessageResult> {
+  return callMetaSendApi(env, pageId, recipientPsid, {
+    attachment: {
+      type: 'template',
+      payload: {
+        template_type: 'button',
+        text: truncateMessengerText(text, 640),
+        buttons: buttons.slice(0, 3).map((b) => ({
+          type: 'postback',
+          title: b.title.slice(0, 20),
+          payload: b.payload,
+        })),
+      },
+    },
+  });
+}
+
+export async function sendMessengerQuickReplies(
+  env: Env,
+  pageId: string,
+  recipientPsid: string,
+  text: string,
+  quickReplies: MessengerQuickReplyItem[],
+): Promise<SendMessageResult> {
+  if (quickReplies.length === 0) {
+    return sendMessengerText(env, pageId, recipientPsid, text);
+  }
+  return callMetaSendApi(env, pageId, recipientPsid, {
+    text: truncateMessengerText(text),
+    quick_replies: quickReplies.slice(0, 13).map((q) => ({
+      content_type: 'text',
+      title: q.title.slice(0, 20),
+      payload: q.payload,
+    })),
+  });
+}
+
+export async function sendMessengerImage(
+  env: Env,
+  pageId: string,
+  recipientPsid: string,
+  imageUrl: string,
+): Promise<SendMessageResult> {
+  return callMetaSendApi(env, pageId, recipientPsid, {
+    attachment: {
+      type: 'image',
+      payload: {
+        url: imageUrl,
+        is_reusable: true,
+      },
+    },
+  });
 }

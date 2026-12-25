@@ -16,6 +16,7 @@ export default function ProductsPage() {
   const [items, setItems] = useState<ProductRecord[]>([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [price, setPrice] = useState('');
   const [stockStatus, setStockStatus] = useState<ProductRecord['stock_status']>('in_stock');
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
@@ -49,6 +50,7 @@ export default function ProductsPage() {
     const { error } = await supabase.from('products').insert({
       name: name.trim(),
       description: description.trim() || null,
+      image_url: imageUrl.trim() || null,
       price: Number(price) || 0,
       currency: 'VND',
       stock_status: stockStatus,
@@ -63,6 +65,7 @@ export default function ProductsPage() {
 
     setName('');
     setDescription('');
+    setImageUrl('');
     setPrice('');
     setFeedback({ ok: true, text: 'Đã thêm sản phẩm. Chatbot sẽ dùng dữ liệu này ngay lập tức.' });
     await load();
@@ -158,15 +161,28 @@ export default function ProductsPage() {
                 <span>{submitting ? 'Đang lưu...' : 'Thêm sản phẩm'}</span>
               </button>
             </div>
-            <div className="field" style={{ marginTop: 12, marginBottom: 0 }}>
-              <label htmlFor="prod-desc">Mô tả ngắn (giúp bot tư vấn chính xác hơn)</label>
-              <input
-                id="prod-desc"
-                className="input"
-                placeholder="Ghi rõ quyền lợi, kích thước, bảo hành hoặc điều kiện áp dụng..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
+            <div className="form-grid-2" style={{ marginTop: 12 }}>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label htmlFor="prod-desc">Mô tả ngắn (giúp bot tư vấn chính xác hơn)</label>
+                <input
+                  id="prod-desc"
+                  className="input"
+                  placeholder="Ghi rõ quyền lợi, kích thước, chất liệu hoặc tình trạng..."
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                />
+              </div>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label htmlFor="prod-image">Link ảnh sản phẩm (tùy chọn, gửi kèm trên Messenger)</label>
+                <input
+                  id="prod-image"
+                  className="input"
+                  type="url"
+                  placeholder="https://.../anh-san-pham.jpg"
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                />
+              </div>
             </div>
           </form>
         </div>

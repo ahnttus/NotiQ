@@ -12,11 +12,24 @@ export interface CustomerRecord {
   created_at: string;
 }
 
+export interface CheckoutState {
+  step: 'name' | 'phone' | 'email' | 'address' | 'payment' | 'confirm';
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  customer_name?: string;
+  customer_phone?: string;
+  customer_email?: string;
+  shipping_address?: string;
+  payment_method?: string;
+}
+
 export interface ConversationRecord {
   id: string;
   customer_id: string;
   status: ConversationStatus;
   assigned_to: string | null;
+  checkout_state?: CheckoutState | null;
   last_message_at: string;
   created_at: string;
 }
@@ -34,6 +47,7 @@ export interface ProductRecord {
   id: string;
   name: string;
   description: string | null;
+  image_url?: string | null;
   price: number;
   currency: string;
   stock_status: 'in_stock' | 'low_stock' | 'out_of_stock';

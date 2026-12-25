@@ -20,7 +20,7 @@ export async function getAllActiveProducts(
   if (!db) return [];
   return (
     (await db.request<ProductRecord[]>(
-      'products?select=id,name,description,price,currency,stock_status,is_active&is_active=eq.true&limit=100',
+      'products?select=id,name,description,image_url,price,currency,stock_status,is_active&is_active=eq.true&limit=100',
     )) || []
   );
 }

@@ -10,6 +10,7 @@ import {
   isDuplicateMessage,
   saveMessage,
 } from '../services/conversation.ts';
+import { handleGuidedFlow } from '../services/checkout-flow.ts';
 import { createHandoff } from '../services/handoff.ts';
 import { createOrderFromAiData } from '../services/order.ts';
 import { getAllActiveProducts, getRelevantKnowledge } from '../services/product.ts';
@@ -24,6 +25,7 @@ export interface MetaMessagingEvent {
     mid?: string;
     text?: string;
     is_echo?: boolean;
+    quick_reply?: { payload?: string };
   };
   postback?: {
     mid?: string;
@@ -47,6 +49,7 @@ export interface NormalizedInboundMessage {
   text: string;
   metaMessageId: string | null;
   type: 'message' | 'postback';
+  payload?: string | null;
 }
 
 export function extractInboundMessages(payload: MetaWebhookPayload): NormalizedInboundMessage[] {
@@ -73,6 +76,7 @@ export function extractInboundMessages(payload: MetaWebhookPayload): NormalizedI
           text,
           metaMessageId: ev.message.mid || null,
           type: 'message',
+          payload: ev.message.quick_reply?.payload || null,
         });
       } else if (ev.postback) {
         const text = (ev.postback.title || ev.postback.payload || '').trim();
@@ -83,6 +87,7 @@ export function extractInboundMessages(payload: MetaWebhookPayload): NormalizedI
           text,
           metaMessageId: ev.postback.mid || null,
           type: 'postback',
+          payload: ev.postback.payload || null,
         });
       }
     }
@@ -99,6 +104,7 @@ export async function processInboundMessage(
 
   let customerId: string | null = null;
   let conversationId: string | null = null;
+  let checkoutState: import('../../../../packages/shared/src/index.ts').CheckoutState | null = null;
   let recentMessages: Array<{ direction: 'inbound' | 'outbound'; text: string }> = [];
 
   if (db) {
@@ -114,6 +120,7 @@ export async function processInboundMessage(
 
     if (conversation) {
       conversationId = conversation.id;
+      checkoutState = conversation.checkout_state ?? null;
       await saveMessage(db, conversation.id, 'inbound', msg.text, msg.metaMessageId);
 
       if (conversation.status === 'human_active') {
@@ -148,6 +155,23 @@ export async function processInboundMessage(
     getAllActiveProducts(db),
     getRelevantKnowledge(db, msg.text),
   ]);
+
+  const handledByGuidedFlow = await handleGuidedFlow({
+    env,
+    db,
+    conversationId,
+    customerId,
+    checkoutState,
+    pageId: msg.pageId,
+    psid: msg.psid,
+    text: msg.text,
+    payload: msg.payload || null,
+    products: allProducts,
+    knowledge,
+  });
+  if (handledByGuidedFlow) {
+    return;
+  }
 
   const reply = await generateGeminiReply(env, {
     customerMessage: msg.text,
